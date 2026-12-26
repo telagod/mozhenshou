@@ -404,7 +404,8 @@ main:has(#hall:not([hidden]))>:is(header,#board,footer){visibility:hidden}
 #scout details{font-size:14px;text-align:left;margin:4px auto}
 #scout summary{cursor:pointer;color:var(--red);text-align:center}
 #scout details div{display:grid;grid-template-columns:1fr auto;border-top:1px solid #ab90655e;padding:3px 0;gap:5px}
-#scout details span{white-space:normal}
+#scout details span,#scout p span{white-space:normal}
+#scout p span{text-align:left}
 .route svg{transform:none}
 main[data-season=云]:before{background:linear-gradient(165deg,#90b7a379,#eef8ee38 48%,#4e788666)}
 main[data-season=海]:before{background:linear-gradient(165deg,#54b7c77c,#cde5e63d 40%,#5299bc91)}
@@ -580,6 +581,31 @@ main:not(.lessonMode) :is(#skip,#quit),main.lessonMode :is(#book,#practice,#inte
 
 
 .lessonMode #maps:before{content:'习'}
+#hall #scoutEntry{color:#952918;background:#fff0c8;border-color:#a94721}
+#raids{max-width:580px;margin:auto}
+.codraw{display:flex;justify-content:center;align-items:center;text-align:left;gap:14px}
+.codraw canvas{width:clamp(90px,18vw,135px)}
+.codraw em{font-size:23px}
+#raids .solid{margin:4px auto 7px}
+.raiders{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}
+.raiders.kings{grid-template-columns:repeat(5,1fr);border-top:1px dashed #927a52;padding-top:10px}
+#hall .raiders button{flex-direction:column;font-size:21px;gap:0;padding:4px}
+@media(max-width:609px){
+ .raiders{grid-template-columns:repeat(4,1fr)}
+ #hall #home .row{gap:4px}
+ #hall #home .row button{font-size:13px;padding-inline:4px}
+ .codraw{gap:6px}
+ .codraw em{font-size:18px}
+ .codraw p{font-size:14px;letter-spacing:0}
+ #hall #raids button{padding-block:4px}
+}
+@media(min-width:610px) and (max-height:570px){
+ .codraw canvas{width:87px}.codraw p{margin:2px;font-size:14px}
+ #hall .raiders button{padding:1px 0;font-size:16px}
+ #hall #raids .solid{min-height:32px;margin:0 0 3px;padding-block:5px}
+ .raiders{margin-top:5px}.raiders.kings{padding-top:5px}
+}
+
 </style></head>
 <body>
 <main>
@@ -622,10 +648,10 @@ main:not(.lessonMode) :is(#skip,#quit),main.lessonMode :is(#book,#practice,#inte
 <div id="styles"><select id="moveList" aria-label="选择合击"></select><button></button><button></button><button></button></div><canvas width="1200" height="690" id="demo"></canvas>
 <div class="play"><button id="hold">暂停</button><input id="scrub" type="range" min="0" max="1000" aria-label="逐帧看招"><button id="tempo" aria-label="切换慢放与原速">0.6×</button><button id="again">重演</button></div>
 <p id="notes"></p></div>
-<div id="rules">
+<div id="rules"><p id="noSeal" hidden>本题禁用封字。阵内用木缚住巢，火攻子兵。</p><div id="sealRules">
 <p><em>每波一枚「囗」</em>，战中点「封字」停住时间。<br>点亮起的目标，二选一。取消或点空不消耗。</p>
 <p><em>木 → 困</em>　<span>路旁结阵 <b id="treeTime">3</b> 秒，</span><span>圈内及途经的敌群停步。</span><br><em>人 → 囚</em>　<span id="bindLabel">钉住一个快敌 6 秒，</span><span>适合救险。</span></p>
-<p><span>敌字掉笔便卸甲提速</span>　<em>太 → 大 → 人</em><br>人可直接入囚。首领破甲后也能囚。</p></div>
+<p><span>金圈蓄势时，困住施术者可打断。<br>敌字掉笔便卸甲提速</span>　<em>太 → 大 → 人</em><br>人可直接入囚。首领破甲后也能囚。</p></div></div>
 <div id="foes" hidden><div id="scout"></div>
 <p><em>从</em><span>首击击落左人，最多扣四成生命。剩下的「人」立刻快跑，可囚。先用冰缓速，刀在后段补斩。</span></p>
 <p><em>伞</em><span>伞骨未断，弓、炮伤害额外减半。用枪棍破到半血以下，散成「人」后再射。</span></p>
@@ -1302,7 +1328,12 @@ const maps=[
   path:[[30,135],[150,135,290,135,395,135],[529,135,530,277,411,308],[281,342,279,471,413,471],[514,471,635,471,734,471],[925,471,759,146,933,146],[1047,146,1014,331,1114,331]],
   slots:[[550,135,0],[404,218,1],[708,287,2],[185,221],[354,55],[223,403],[452,389],[734,382],[833,70],[935,270],[907,467],[1089,457]],
   trees:[[260,82],[521,418],[887,361]]},
- {name:'折云峡',bossHp:1730,lead:'太大人人',tone:'#467b7d',hint:'峡口双弯，归程短促。',river:594,bridge:142,
+ {name:'折云峡',bossHp:1730,lead:'太医大人',
+  waves:[
+   ['飞针','大人人大人人',.79,1],['盾墙','大大人人太太人人大人',.63,1.25],
+   ['传令','人太大人人大太大人人大太',.58,1.4],['夹击','太大人太人人大人人大大太人太人太人',.45,1.65],
+   ['医阵','大太太人大太大太太大太太人太大人',.64,1.85],['锁峡','大太人人王太大人人太人大太大太人太',.62,2.08]
+  ],tone:'#467b7d',hint:'峡口双弯，归程短促。',river:594,bridge:142,
   path:[[32,305],[168,305,195,471,334,471],[497,471,297,142,468,142],[547,142,633,142,710,142],[892,142,683,467,880,467],[1009,467,987,255,1112,255]],
   slots:[[395,55,0],[316,372,1],[679,278,2],[169,274],[202,474],[477,309],[697,63],[789,551],[882,239],[892,372],[1053,440],[1100,130]],
   trees:[[248,379],[508,215],[948,295]]},
@@ -1838,7 +1869,7 @@ function resize(){
 }
 
 // 战斗只在固定步长推进，镜头、实体、伤害都读取同一个招式时钟。
-let hover=null,stage=0,mode,modal='',clock=0,ambient=0,wave,money,life,spent,casting,choice,focus,
+let arrival,hover=null,stage=0,mode,modal='',clock=0,ambient=0,wave,money,life,spent,casting,choice,focus,
     enemies,shots,fx,spawn,count,elapsed,breakTime,freeze,trap,kills,rate=1,sound=true,audio,noise;
 const STEP=1/120, baseWaves=[
  ['试锋','人大人人人太',.85,1],
@@ -1997,7 +2028,7 @@ function startRun(code,id){
  setup(r.map,false,r);
  if(r.puzzle)panel('mission');else panel('draft')
 }
-function replay(){if(run)startRun(run.code,run.id);else setup(stage,hard)}
+function replay(){if(run?.watch)spar(run.watch);else if(run)startRun(run.code,run.id);else setup(stage,hard)}
 const available=t=>run?!run.puzzle||run.puzzle[2].includes(stats[t].name):owned(t);
 const narrowPool=()=>run?.puzzle&&run.puzzle[2].length<=6;
 const fullLine=()=>run?.id===7&&spots.filter(v=>v.type!=null).length>=4;
@@ -2016,13 +2047,14 @@ function brief(){
   [...run.cards].map(i=>'<div class="acquired"><b>'+relics[i][0]+'</b> '+relics[i][1]+'</div>').join('')
 }
 function runPanel(kind){
+ if(run.watch){$('h2').textContent='观敌演练';$('#mission').hidden=false;$('#mission').innerHTML=raidBrief();return}
  const draft=kind==='draft',j=wave+Number(mode==='rest');
  $('h2').textContent=draft?(j?'守过 '+j+' 波 · 再取一签':'万象 · 起手择一'):run.puzzle?'破题':'所持奇签';
  $('#close').hidden=draft;
  $('#mission').hidden=false;
  let [title,row]=waves[j];
- $('#mission').innerHTML=draft?'<b>'+layout.name+' · 下波 '+title+'</b><p>'+(!j?layout.lead:'')+row+'</p><div class="draws">'+run.deck.slice(0,3).map(i=>'<button><em>'+relics[i][0]+'</em><span>'+relics[i][1]+'</span></button>').join('')+'</div><small>三选一 · 本局常驻 · 每两波再选</small>':
-  brief()+'<p>'+layout.name+' · '+title+'　'+row+'</p><small>不带修行 · 开战后撤回返七成墨</small><br><button class="line" id="returnRun">回阵布兵</button>';
+ $('#mission').innerHTML=draft?'<b>'+layout.name+' · 下波 '+title+'</b><p>'+(!j?layout.lead:'')+row+'<br>'+warning(waves[j][6])+'</p><div class="draws">'+run.deck.slice(0,3).map(i=>'<button><em>'+relics[i][0]+'</em><span>'+relics[i][1]+'</span></button>').join('')+'</div><small>三选一 · 本局常驻 · 每两波再选</small>':
+  brief()+'<p>'+layout.name+' · '+title+'　'+row+'<br>'+warning(waves[j][6])+'</p><small>不带修行 · 开战后撤回返七成墨</small><br><button class="line" id="returnRun">回阵布兵</button>';
  if(draft)all('.draws button').forEach((b,k)=>b.onclick=()=>{
   let i=run.deck[k];run.cards.add(i);run.deck.splice(0,3);
   if(i===0)money+=100;
@@ -2123,6 +2155,241 @@ function enterMap(n,challenge=false){
  leaveHall();setup(n,challenge)
 }
 
+// 每队只携带有限次招式。战役、试炼和观敌借用同一条路和同一套伤害结算。
+const banners='岳索潮狼莲';
+const raiders={
+ 盾:['举盾','身后两名减伤四成','枪穿盾背，打残盾手',145,'#98550c','盾大太火'],
+ 医:['飞针','救治近处一名伤兵','弯口冰接棍，封木断针',104,'#457348','天医大火'],
+ 令:['发令','催近处三兵疾行','在弯口封木截队',118,'#ab3019','令太大天'],
+ 影:['分身','放彡影诱射，影不扣关','用穿刺或横扫清影',104,'#66407a','影大太火'],
+ 缚:['牵丝','缚一座近塔，拖慢出手','分散阵位，弓打远端',123,'#7b3057','缚天火太'],
+ 翼:['振翅','纵跃一段，落地停步','落点布刀，冰能压跳',102,'#306180','翼火人火'],
+ 泉:['涤尘','洗去冰、水、毒、火，持续2秒','错开控制，留后手',110,'#267875','天泉太火'],
+ 舟:['载渡','载一名后队躲避点射','棍扫或炮轰同船兵',142,'#285c75','舟大火众'],
+ 巢:['孵化','落下两个子兵，不产墨','火攻巢，出口设伏',127,'#8e5622','巢火天太'],
+ 甲:['披甲','小于42的伤害减半，破后露田','重击破甲，刀斩田心',169,'#4c536a','甲人天火'],
+ 雾:['隐阵','遮住身边友军的远影','近战、群攻穿雾',124,'#586583','雾火太从'],
+ 咒:['断印','散去合招印，1.8秒内难接招','先困咒，再接第三字',100,'#833364','咒太从天'],
+ 岳:['落山','山笔压住两处近阵','圈满前封木，远阵接应',0,'#985014','岳盾天火'],
+ 索:['牵星','牵后军追上前锋，优先同王','困住索或绳尾，弯口扫',0,'#873568','索翼索太'],
+ 潮:['分流','浪头把队伍分推向两侧','弯中放炮，覆盖两岸',0,'#116479','潮舟天火'],
+ 狼:['血猎','附近兵败便扑进，至多三次','留封字断扑，集中攻王',0,'#9d2c1e','狼人火火'],
+ 莲:['并蒂','两兵结莲减伤，优先双王','打残任一，双莲同破',0,'#873066','莲太莲伞']
+};
+const orders=[
+ '盾 医 盾医 令 令盾 医令','医 盾 令 盾令 医令 盾令','令 医 盾 令医 盾令 令盾 医盾',
+ '盾 医令 令 盾医 盾令 医 令盾','医 盾医 令盾 医令 令 盾 医盾 令医','令 盾 医 令盾 盾医 医令 盾令 医盾',
+ '影 盾 影令 医 影盾 影医','缚 令 缚影 盾医 缚令 缚盾','翼 影 翼令 缚 翼盾 影翼',
+ '影缚 翼 缚盾 影医 翼令 影盾 缚翼','盾翼 缚 医影 翼缚 缚令 影翼 令翼','翼令 影缚 缚盾 翼医 令影 盾缚 影翼 医缚',
+ '泉 医 泉令 盾泉 影泉 医泉','舟 泉 舟令 影舟 缚翼 盾舟 泉舟','泉翼 舟缚 医泉 令翼 影舟 泉盾 令缚 令舟',
+ '舟盾 医影 泉医 翼舟 令缚 盾泉 舟影','缚泉 舟翼 盾令 影缚 令泉 舟盾 医泉','令舟 泉翼 缚医 舟影 盾泉 缚翼 舟令 泉舟',
+ '巢 盾 令巢 巢医 影舟 盾巢 影巢','甲 缚 甲医 盾甲 翼令 甲泉 缚甲','甲巢 令翼 舟盾 巢医 缚甲 影巢 令甲',
+ '巢影 翼甲 泉盾 甲令 舟巢 盾影 舟令 医巢','影甲 令缚 巢盾 医甲 泉翼 影巢 盾甲','令巢 甲医 舟翼 缚盾 甲泉 影巢 翼令 巢盾',
+ '雾 盾 雾翼 影医 雾令 甲缚 雾巢','咒 雾 咒盾 巢令 咒医 影缚 巢翼 雾咒','雾甲 影巢 盾令 缚咒 泉翼 甲咒 缚甲 舟雾',
+ '咒令 盾影 巢缚 甲医 令雾 翼咒 舟甲 盾雾','雾缚 泉咒 舟医 影令 翼盾 巢雾 甲咒 缚影','咒雾 舟翼 令巢 影缚 甲医 泉盾 缚咒 雾盾'
+].map(s=>s.split(' '));
+// 先看先锋本领，再迎近卫与前章王；压轴双王在不同纵深接应。
+const captains=['盾医令医盾岳','影缚翼影岳索','泉舟令缚索潮','巢甲影翼潮狼','雾咒甲巢狼莲'].join('');
+const keys=Object.keys(raiders);
+const trialHints=[
+ ['盾','水雷连跳，封木截盾'],['医','风推火烧，封木断针'],['令','木缚前排，冰缓后军'],
+ ['影','枪穿虚影，棍扫本阵'],['甲','石压破甲，符炸田心'],['翼','落点布石，弓补远射'],
+ ['泉','等净化过后再接冰水'],['舟','炮轰同船，符守下游'],['缚','分散阵位，枪守长道'],
+ ['巢','阵木缚巢，火扫子兵'],['咒','先困咒，剑鼓再接枪'],['雾','贴路布剑，枪穿雾阵']
+];
+function advice(ch){
+ if(run?.puzzle){
+  const [foe,tip]=trialHints[run.id];
+  if(foe===ch)return tip;
+  if(ch==='巢')return '冰缓巢，枪穿子兵'
+ }
+ if(ch==='医'&&!run&&!owned(4))return '刀先收残兵，封木断针';
+ return raiders[ch][2]
+}
+function detachment(stage,j,source,run){
+ let row=[...source[1]],boss=captains[stage];
+ let team=orders[stage][j];
+ if(run?.puzzle)team=trialHints[run.id][0];
+ else if(run){
+  team=keys[(run.code+stage+j*7)%12]+(j>2?keys[(run.code+stage+j*7+5)%12]:'');
+  boss=banners[(run.code+floor(j/4))%5]
+ }
+ // 举盾者带队，后援压后。双王各领一队，索与莲缩短排距以便牵引结阵。
+ if(!run&&row.includes('王')){
+  if(stage%6!==5){
+   row.splice(row.indexOf('王'),1);
+   row.splice([3,7,4,8,5][stage%6],0,'王')
+  }else if(boss==='索'||boss==='莲'){
+   row.splice(row.lastIndexOf('王'),1);
+   row.splice(9,0,'王')
+  }
+ }
+ const cue=row.indexOf('王');
+ const ids=row.map((ch,i)=>'王众'.includes(ch)?-1:i).filter(i=>i>=0);
+ for(let [i,ch] of [...team].entries()){
+  let at=cue>=0?(i?row.lastIndexOf('王'):cue)+('医泉咒'.includes(ch)?1:i?2:-2):1+i*3+((j+stage)%3);
+  if('盾令舟雾'.includes(ch))at--;
+  const where=ids.reduce((best,k)=>abs(k-at)<abs(best-at)?k:best);
+  row[where]=ch;ids.splice(ids.indexOf(where),1)
+ }
+ const [name,,gap,power,branch,tide]=source;
+ return [name,row.join(''),!run&&stage===0&&j===0?.9:gap,power,branch,tide,cue>=0?boss:team[0]]
+}
+
+const warning=ch=>ch+'·'+raiders[ch][0]+'　'+advice(ch);
+function rankUp(e){
+ const ch=e.skill;
+ return ch&&e.form>0&&(!e.boss||e.form===2)
+}
+const guardUp=e=>e&&!e.dead&&rankUp(e)&&!trapped(e);
+function castBreak(e){
+ e.wind=0;e.charges--;e.ready=clock+3;
+ sfx('splitInk');signal(e,'断',jade);
+ if(run?.watch===e.skill){foeLog.broken++;sync()}
+}
+function signal(e,text,tint){
+ fx.push({x:e.x,y:e.y,text,col:tint,age:0,life:.69})
+}
+function record(ch,value){
+ if(run?.watch===ch){foeLog.score+=value;sync()}
+}
+function cleanse(f){
+ let n=Number(f.chill>clock)+Number(f.wet>clock)+Number(!!f.burn)+Number(!!f.venom);
+ if(n){
+  record('泉',n);
+  f.chill=f.wet=0;f.burn=f.venom=null;
+  signal(f,'净','#267875')
+ }
+}
+function enemyTurn(e,dt){
+ if(!e.charges||!rankUp(e)||clock<e.ready)return;
+ const ch=e.skill;
+ if(trapped(e)){
+  castBreak(e);
+  return
+ }
+ if(!e.wind){
+  if(ch==='医'&&!enemies.some(f=>f!==e&&!f.dead&&!f.minion&&f.hp<f.maxHp&&abs(f.d-e.d)<225))return;
+  if((ch==='缚'||ch==='岳')&&!spots.some(v=>v.type!=null&&dist(e,v)<294))return;
+  e.wind=e.boss?1.48:ch==='医'?.76:1.04;e.full=e.wind;
+  if(e.boss||run?.watch||voices.size<4)sfx('warn',!e.boss);
+  return
+ }
+ e.wind-=dt;
+ if(e.wind>0)return;
+ e.wind=0;e.ready=clock+(e.boss?6:4.2);e.charges--;
+ const allies=enemies.filter(f=>f!==e&&!f.dead&&!f.minion&&abs(f.d-e.d)<(e.boss?364:260)).sort((a,b)=>abs(a.d-e.d)-abs(b.d-e.d));
+ const near=spots.filter(v=>v.type!=null&&dist(e,v)<315).sort((a,b)=>dist(a,e)-dist(b,e));
+ let tint=raiders[ch][4],sound='call',link=f=>{
+  fx.push({cord:ch,x:e.x,y:e.y,to:f,col:tint,age:0,life:.59})
+ };
+ switch(ch){
+  case '盾':
+   e.cover=clock+3.5;sound='wall';break;
+  case '医':{
+   let f=allies.filter(f=>f.hp<f.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+   if(!f)return
+   let n=min(f.maxHp-f.hp,f.maxHp*(f.boss?.025:.27));f.hp+=n;
+   record(ch,n);link(f);signal(f,'+'+Math.round(n),'#197053');sound='heal';break
+  }
+  case '令':
+   if(!allies.length)return;
+   for(let f of allies.slice(0,3)){f.march=clock+2.3;record(ch,1);link(f)}
+   sound='drum';break;
+  case '影':case '巢':
+   for(let sign of [-1,1]){
+    let fake=ch==='影',u=addEnemy(fake?'彡':'子',max(0,e.d-23+sign*22),true);
+    u.minion=true;u.bounty=0;u.lane=sign*23;
+    if(fake){u.fade=clock+2.7;u.hp=u.maxHp=18}
+    pos(u);record(ch,1);link(u)
+   }
+   sound=ch==='影'?'gust':'hatch';break;
+  case '缚':case '岳':
+   if(!near.length)return;
+   for(let v of near.slice(0,e.boss?2:1)){
+    record(ch,1);link(v);
+    if(e.boss)v.rock=clock+1.15;
+    else v.tied=clock+2.7
+   }
+   sound=e.boss?'rock':'draw';break;
+  case '翼':record(ch,1);e.jump=clock+.86;sound='gust';break;
+  case '泉':
+   for(let f of [e,...allies.slice(0,3)]){
+    f.pure=clock+2;cleanse(f);
+    if(f!==e)link(f)
+   }
+   sound='wave';break;
+  case '舟':{
+   const rider=allies.find(f=>!f.boss&&f.d<e.d);
+   if(!rider)return;
+   record(ch,1);rider.boat=e;rider.sail=clock+2.45;link(rider)
+   sound='wave';break
+  }
+  case '甲':e.plate=clock+4;sound='wall';break;
+  case '雾':record(ch,allies.filter(f=>abs(f.d-e.d)<134).length);e.mist=clock+3.6;sound='gust';break;
+  case '咒':
+   for(let f of [e,...allies.slice(0,3)]){
+    const n=f.marks.filter(t=>clock-t<=linkTime()).length+Number(!!f.next&&clock<=f.until);
+    if(n){record(ch,n);signal(f,'散',tint)}
+    f.marks=[];f.next=null;f.hex=clock+1.8;if(f!==e)link(f)
+   }
+   sound='drop';break;
+  case '索':{
+   const f=allies.filter(f=>f.d<e.d-25).sort((a,b)=>+b.boss-+a.boss)[0];
+   if(!f)return;
+   record(ch,1);f.rope=e;f.pull=clock+1.65;link(f)
+   sound='thrust';break
+  }
+  case '潮':
+   [e,...allies.slice(0,5)].forEach((f,i)=>{record(ch,1);f.surf=clock+3.4;f.shore=i%2?1:-1;if(f!==e)link(f)});
+   sound='wave';break;
+  case '狼':e.hunt=clock+3.6;e.pounces=3;sound='howl';break;
+  case '莲':{
+   const f=allies.sort((a,b)=>+b.boss-+a.boss)[0];
+   if(!f)return;
+   f.bond=e;e.bond=f;e.lotus=f.lotus=clock+4;link(f)
+   sound='heal';break
+  }
+ }
+ e.flourish=clock+.6;
+ if(run?.watch===ch)foeLog.done++;
+ signal(e,raiders[ch][0],tint);sfx(sound,!e.boss)
+}
+const riding=e=>e.sail>clock&&guardUp(e.boat)&&abs(e.boat.d-e.d)<176;
+const flowering=e=>e.lotus>clock&&e.bond.bond===e&&!e.bond.dead&&e.form&&e.bond.form&&!trapped(e.bond)&&!trapped(e);
+function ward(e){
+ if(e.guard?.cover>clock&&guardUp(e.guard)&&e.guard.d>=e.d&&e.guard.d-e.d<=165)return .6;
+ return flowering(e)?.62:1
+}
+function escort(){
+ for(let e of enemies){
+  e.guard=null;e.fog=false;
+  if(e.pure>clock)cleanse(e)
+ }
+ for(let e of enemies)if(guardUp(e)){
+  if(e.cover>clock){
+   const pack=enemies.filter(f=>!f.dead&&f!==e&&f.d<=e.d&&e.d-f.d<=165).sort((a,b)=>b.d-a.d);
+   for(let f of pack.slice(0,2))f.guard=e
+  }
+  if(e.mist>clock)for(let f of enemies)if(e!==f&&abs(f.d-e.d)<134)f.fog=true
+ }
+}
+function marching(e){
+ if(e.fade)return 1.9;
+ if(e.jump>clock)return 2.75;
+ if(e.jump+.59>clock)return 0;
+ if(e.pull>clock&&guardUp(e.rope)&&e.d<e.rope.d-24)return 2.55;
+ if(e.fang>clock)return 2.7;
+ return e.march>clock?1.37:1
+}
+function onFall(e){
+ for(let wolf of enemies)if(wolf.hunt>clock&&wolf.pounces&&guardUp(wolf)&&abs(e.d-wolf.d)<245){
+  signal(wolf,'扑','#a42c10');record('狼',1);wolf.pounces--;wolf.fang=clock+.57
+ }
+}
+let foeLog;
+
+
 function setup(n,challenge=false,variant=null,tutorial=false){
  coach=tutorial?0:-1;
  $('main').classList.toggle('lessonMode',tutorial);$('#maps').disabled=tutorial;
@@ -2135,7 +2402,9 @@ function setup(n,challenge=false,variant=null,tutorial=false){
  if(run){
   layout={...layout,lead:run.lead,waves:run.waves,intro:run.puzzle?run.puzzle[0]:'万象 · '+run.code}
  }
- waves=layout.waves||baseWaves;prepareRoad(0);
+ waves=layout.waves||baseWaves;
+ if(!tutorial&&!run?.watch)waves=waves.map((w,j)=>detachment(n,j,w,run));
+ foeLog={done:0,broken:0,score:0};prepareRoad(0);
  $('main').dataset.season=layout.weather||'';
  $('#waveCount').textContent=tutorial?'/1':'/'+waves.length;
  $('#lifeCap').textContent=hard?'/1':'/8';
@@ -2144,7 +2413,8 @@ function setup(n,challenge=false,variant=null,tutorial=false){
  if(run){
   money=run.puzzle?310:305;
   for(let v of spots){v.type=undefined;v.paid=0}
-  group=run.puzzle?floor(stats.findIndex(s=>s.name===run.puzzle[2][0])/6):1
+  group=run.puzzle?floor(stats.findIndex(s=>s.name===run.puzzle[2][0])/6):1;
+  if(run.watch)deployTeam(run.squad)
  }
  $('#roster').innerHTML=narrowPool()?'题面<small>配方</small>':'换兵<small>18 字</small>';
  kills=0;escapedKings=0;trap=null;enemies=[];shots=[];fx=[];elapsed=0;spawn=0;count=0;
@@ -2153,23 +2423,29 @@ function setup(n,challenge=false,variant=null,tutorial=false){
  resize();hide();sync()
 }
 function pos(e){
- let p=at(e.d);e.x=p.x-sin(p.a)*e.lane;e.y=p.y+cos(p.a)*e.lane
+ let p=at(e.d),laneY=e.lane;
+ if(e.surf>clock)laneY+=e.shore*39*min(1,(e.surf-clock)*2,(clock+3.4-e.surf)*2);
+ e.x=p.x-sin(p.a)*laneY;e.y=p.y+cos(p.a)*laneY
 }
 function addEnemy(ch,d,child=false){
- let boss=ch==='王';
+ let boss=ch==='王'||banners.includes(ch),skill=ch==='王'?waves[wave][6]:raiders[ch]?ch:null;
  let kind=boss?(stage>=4?'天':'太'):ch;
  let form=kind==='人'?0:kind==='太'||kind==='天'?2:1;
  // 松风渡的长直路让前排多吃几轮，后段加固步兵。王不再叠乘末波倍率。
- let base=child?43:({人:75,大:117,太:170,火:106,众:116,天:208,从:89,伞:138})[kind];
- let maxHp=(boss?(run?run.puzzle?1030:760+wave*164:layout.bossHp):base*waves[wave][3]*(!run&&stage===0?1.08+wave*.04:1))*(hard?1.08:1);
+ let base=child?43:skill?raiders[skill][3]:({人:75,大:117,太:170,火:106,众:116,天:208,从:89,伞:138})[kind];
+ let maxHp=(boss?(run?run.puzzle?1030:760+wave*164:layout.bossHp)*.95:base*waves[wave][3]*(!run&&stage===0?1.08+wave*.04:1))*(hard?1.08:1);
  let bounty=boss?45:child?1:kind==='众'?3:kind==='天'?7:[3,4,6][form];
  let e={chill:0,marks:[],kind,bounty,age:0,d,initial:form,lane:boss?0:[-7,5,-3,8][count++%4],form,boss,hp:maxHp,maxHp,pace:count*2,flash:0,bump:0,push:0,cage:0,dead:false};
- pos(e);enemies.push(e)
+ if(skill){
+  e.skill=skill;e.charges=boss&&banners.includes(skill)?2:1;
+  e.ready=clock+(d?.3:boss?2.4:1.35)
+ }
+ pos(e);enemies.push(e);return e
 }
 function startWave(){
  if(mode==='rest')wave++;
  if(run){run.gold=0;run.seals=0}
- mode='fight';elapsed=0;spawn=0;spent=false;casting=false;trap=null;sync();sfx('start')
+ mode='fight';elapsed=0;spawn=0;arrival=0;spent=false;casting=false;trap=null;sync();sfx('start')
 }
 function dist(a,b){return hypot(a.x-b.x,a.y-b.y)}
 const radius=v=>lane?warriors[v.type][2]:stats[v.type].range+(gift(19)&&stats[v.type].range<200?60:0)+v.lvl*17+(v.sigil==='远'?68:v.sigil==='潮'&&tide==='潮'?100:0)+(v.type===10&&boon(10,2)?34:v.type===11&&boon(11,2)?37:v.type===12&&boon(12,1)?32:0)+(v.type===0&&boon(0,1)||v.type===4&&boon(4,2)?38:v.type===2&&boon(2,1)?45:0);
@@ -2177,7 +2453,7 @@ const damage=v=>Math.round(stats[v.type].power*(v.alt?arts[v.type][3]:[1,1.68,2.
 const price=v=>stats[v.type].cost+(v.lvl===0?10:45)-(gift(3)?24:0);
 const refund=v=>Math.floor(v.paid*(mode==='prep'?1:.7));
 const rushing=e=>e.kind==='火'&&e.form&&e.age%2.55>1.65;
-const pace=e=>(rushing(e)?218:[109,76,57][e.form]*(e.boss?.68:1.1+wave*.019))*slowed(e);
+const pace=e=>marching(e)*(rushing(e)?218:[109,76,57][e.form]*(e.boss?.68:1.1+wave*.019))*slowed(e);
 function trapped(e){return e.snare>clock||e.cage>0||!!(trap&&dist(trap,e)<=zone())}
 function burst(x,y,col,n=10,base=0){
  for(let i=0;i<n;i++){
@@ -2200,9 +2476,18 @@ function strike(e,type,power,angle,first,secondary,alt){
  const shield=e.kind==='伞'&&old&&(type===2||type===5);
  if(type===6&&boon(6,3)&&e.wet>clock)power+=12;
  if(!secondary&&type===9&&boon(9,3)&&e.burn)power+=18;
- const scale=e.crack>clock||secondary&&type===11||type===0&&old===2&&boon(0,3)?1:armor[old]*(shield?.5:1);
+ const piercing=e.crack>clock||secondary&&type===11||type===0&&old===2&&boon(0,3);
+ let scale=piercing?1:armor[old]*(shield?.5:1);
+ if(!lane&&!practice&&!piercing){
+  const protection=ward(e);scale*=protection;
+  if(protection<1)record(protection===.6?'盾':'莲',1);
+  if(e.skill==='甲'){
+   if(!old)scale*=1.5;
+   else if(e.plate>clock&&power<42){scale*=.5;record('甲',1)}
+  }
+ }
  // 一次命中只能接同一目标上一手的印。合击和主招按命中前护甲一次结算。
- const key=secondary?null:join(e,type,before>power*scale);
+ const key=secondary||e.fade||e.hex>clock?null:join(e,type,before>power*scale);
  let loss=power*scale;
  if(!secondary){
   if(gift(17)&&trapped(e))loss+=15;
@@ -2228,12 +2513,20 @@ function strike(e,type,power,angle,first,secondary,alt){
  }
  if(first)freeze=max(freeze,type===1?.05:.03);
  if(e.hp<=0){
-  e.dead=true;if(lane){if(!e.base)lane.players[1-e.t].kills++}else if(!practice){kills++;money+=e.bounty;sync()}
+  e.dead=true;if(lane){if(!e.base)lane.players[1-e.t].kills++}else if(!practice&&!e.fade){kills++;money+=e.bounty;onFall(e);sync()}
+  if(e.wind)castBreak(e);
   notifyHit(e,type,before,old,angle,first,key);return
  }
  if(e.form===2&&e.hp<=e.maxHp*.66)e.form=1;
  if(twin||e.form===1&&e.kind!=='众'&&e.hp<=e.maxHp*(e.initial===1?.49:.31))e.form=0;
+ if(e.skill&&e.form<old){
+  if(e.wind)castBreak(e);
+  e.cover=e.plate=e.mist=e.hunt=0;
+  if(e.lotus>clock&&e.bond.bond===e)e.lotus=e.bond.lotus=0;
+  fx.push({shed:e.skill,x:e.x,y:e.y,age:0,life:.51})
+ }
  for(let i=old;i>e.form;i--){
+  if(e.skill&&i===e.initial)continue;
   let parts=twin?leftMan:e.kind==='伞'?ribs:e.kind==='火'?flames:[i===1?cross:e.kind==='天'?sky:dot];
   for(let [j,stroke] of parts.entries())fx.push({x:e.x,y:e.y,stroke,age:0,life:.41,dir:(cos(angle)>=0?1:-1)*(j?-1:1)})
  }
@@ -2289,7 +2582,7 @@ function shellStep(b,q){
 }
 function targetsInRange(v,range){
  const priority=e=>v.type===12?e.hp:v.type===11?Number(!e.venom):v.type===10?Number(!(e.freeAt>clock)):v.type===13?e.form:v.type===15?Number(fresh(e)):v.type===2&&boon(2,2)?!!e.boss:v.type===3&&boon(3,2)?clock-e.marks[0]<=linkTime():false;
- return enemies.filter(e=>!e.dead&&dist(v,e)<=range).sort((a,b)=>
+ return enemies.filter(e=>!e.dead&&dist(v,e)<=range&&(!e.fog||dist(v,e)<=164)&&(!riding(e)||v.type===0||v.type===1||v.type===5)).sort((a,b)=>
   (lane?Number(a.base)-Number(b.base):priority(b)-priority(a))||(v.type===3?a.hp/a.maxHp-b.hp/b.maxHp:0)||(lane?dist(v,a)-dist(v,b):b.d-a.d))
 }
 const slowed=e=>min(e.chill>clock?(e.boss?.75:.58):e.wet>clock?.8:1,gift(15)&&e.d>total*.7?.7:1);
@@ -2410,7 +2703,8 @@ function conditions(c,e){
 }
 function combat(v,dt){
  let type=v.type;
- v.cd-=dt;
+ if(v.rock>clock&&!v.act)return;
+ v.cd-=dt*(v.tied>clock?.38:1);
  if(!v.act&&v.cd<=0)aimAt(v);
  let m=v.act;if(!m)return;
  let prev=m.t;m.t+=dt;
@@ -2502,7 +2796,7 @@ function fly(b,dt){
 }
 function finish(win){
  mode=win?'win':'lose';choice=-1;focus=null;casting=false;sync();
- prize=run?runResult(win):award(2*(wave+Number(win))+(win?5:0),mastery,win,true);
+ prize=run?.watch?'':run?runResult(win):award(2*(wave+Number(win))+(win?5:0),mastery,win,true);
  if(win){ending=.94;document.body.inert=true}else sfx('break');
  panel('end')
 }
@@ -2517,11 +2811,18 @@ function step(dt){
  if(mode==='fight'){
   elapsed+=dt;
   let list=waves[wave][1];
-  if(spawn<list.length&&elapsed>=spawn*waves[wave][2])addEnemy(list[spawn++],0);
+  if(spawn<list.length&&elapsed>=arrival){
+   const ch=list[spawn++];addEnemy(ch,0);
+   let gap=waves[wave][2];
+   arrival+=gap*(raiders[ch]?('盾令舟雾'.includes(ch)?.67:1.32):1)
+  }
   if(trap&&(trap.left-=dt)<=0)trap=null;
+  escort();
   for(let e of enemies){
+   if(e.fade&&(clock>=e.fade||e.d>=total-28)){e.dead=true;burst(e.x,e.y,'#794578',5);continue}
    if(e.burn||e.venom){pulse(e);if(e.dead)continue}
    e.flash=max(0,e.flash-dt);e.bump*=.84;e.cage=max(0,e.cage-dt);
+   if(e.skill)enemyTurn(e,dt);
    let locked=trapped(e),v=locked?0:pace(e);if(!locked)e.age+=dt;
    let p=locked?0:min(e.push,dt*260);e.push-=p;
    e.d=max(0,e.d+v*dt-p);e.pace+=v*dt*.134;pos(e);
@@ -2616,6 +2917,13 @@ function sfx(kind,follow=false){
   f.connect(g);play(n,g,tail)
  }
  switch(kind){
+  case 'warn':sweepSound(110,310,.34,.21,true,.1);sample('wood',.16,.8);break;
+  case 'call':sample('wood',.35,.8);sweepSound(410,173,.26,.16);break;
+  case 'heal':sample('frost',.46,1.42);sweepSound(480,880,.16,.08);break;
+  case 'wall':sample('pierce',.41,.66);sample('wood',.48,.82);break;
+  case 'hatch':sample('split',.46,1.27);break;
+  case 'howl':sweepSound(135,720,.52,.63,true,.13);break;
+  case 'splitInk':sample('shatter',.48,1.28);break;
   case 'triple':sample('heavy',.6,.86);sample('pierce',.38,1.32);sweepSound(155,48,.32,.39);break;
   case 'wave':sweepSound(1650,380,.26,.49,true);sample('pin',.26,.74);break;
   case 'spark':sample('split',.48,1.72);sweepSound(3650,610,.17,.26,true);break;
@@ -2745,13 +3053,14 @@ function arrangeMarks(){
  const top=(board.top-view.top)*sy,height=(min(board.bottom,$('footer').getBoundingClientRect().top)-board.top)*sy;
  const r=min(clamp(boardW/32,20,32)*scale,field.width/15,height/15),gap=r*2.35;
  const cols=floor(field.width/gap),rows=floor(height/gap),matrix=ctx.getTransform();
- const anchors=[...trees,...enemies.filter(e=>e.form===0||gift(6)&&e.boss)].map(v=>({v,p:matrix.transformPoint(v)}));
+ const casters=enemies.filter(rankUp).map(e=>matrix.transformPoint(e));
+ const anchors=[...trees,...enemies.filter(e=>!e.fade&&(e.form===0||gift(6)&&e.boss))].map(v=>({v,p:matrix.transformPoint(v)}));
  marks=[];
  for(let {v,p} of anchors){
   let best=Infinity,point;
   const consider=q=>{
    let d=dist(p,q);
-   if(d>=best||marks.some(m=>dist(m,q)<gap)||anchors.some(a=>a.v!==v&&dist(a.p,q)<r*1.3))return;
+   if(d>=best||casters.some(s=>dist(s,q)<r*1.8)||marks.some(m=>dist(m,q)<gap)||anchors.some(a=>a.v!==v&&dist(a.p,q)<r*1.3))return;
    point=q;best=d
   };
   if(p.x>=gap/2&&p.x<=field.width-gap/2&&p.y>=top+gap/2&&p.y<=top+height-gap/2)consider(p);
@@ -2794,6 +3103,129 @@ function unit(c,v){
  glyph(c,v.type,54+(mobile?4:0),t,m?m.a+turn:0,m?.range,sin(ambient*2+v.i)*1.9,m?.alt);
  c.restore()
 }
+// 取字的外框、偏旁或上下部作动笔。蓄势时离字，施法时在目标处落笔。
+function movingInk(c,ch,size,k,inkColor,tint,only=false){
+ const x=size*.55,y=x;
+ let part='缚潮狼'.includes(ch)?[-x,-y,size*.39,2*y]:
+  ch==='影'?[size*.15,-y,size*.4,2*y]:
+  ch==='医'?[-size*.27,-size*.35,size*.68,size*.68]:
+  ch==='盾'?[-size*.23,-size*.04,size*.56,size*.54]:
+  '甲舟'.includes(ch)?[-x,size*.17,2*x,size*.38]:
+  [-x,-y,2*x,size*('咒巢翼莲'.includes(ch)?.4:.54)];
+ if(!only){
+  c.save();c.beginPath();c.rect(-x,-y,x*2,y*2);c.rect(...part);c.clip('evenodd');
+  label(c,ch,0,size*.035,size,inkColor);c.restore()
+ }
+ c.save();
+ let dir='缚狼潮'.includes(ch)?-1:ch==='影'?1:0;
+ c.translate(dir*k*size*.2,dir?0:k*size*('甲舟'.includes(ch)?.18:-.2));c.rotate(k*.14);
+ c.beginPath();c.rect(...part);c.clip();
+ label(c,ch,0,size*.035,size,tint);c.restore()
+}
+function enemyArt(c,e,s){
+ const ch=e.skill,col=raiders[ch][4],q=e.wind?1-e.wind/e.full:0;
+ const wave=reduced.matches?0:sin(e.pace*.45),z=s/48,flare=e.flourish>clock?clamp((e.flourish-clock)/.6):0;
+ const motion=reduced.matches?0:q||flare||wave*.075;
+ if(e.jump>clock)c.translate(0,-23*sin((e.jump-clock)/.86*Math.PI));
+ c.save();c.scale(z,z);
+ const face=e.flash>.08?'#e4671b':'#811e14';
+ if(e.boss){
+  for(let i of [-1,1])brush(c,col,[i*22,-9,1,i*31,-24,8,i*44,-29+wave*3,1]);
+  ring(c,0,0,30,col,-1.15,3,5.6)
+ }else{
+  oval(c,0,0,24,24,'#fff3d9ed');
+  brush(c,'#ad291a',[-23,17,0,-12,22,4,17,21,1])
+ }
+ if(e.wind){
+  arc(c,0,0,29,0,TAU,'#ffefe3',6);
+  arc(c,0,0,29,-1.57,-1.57+q*TAU,'#d85009',5);
+  lozenge(c,29*sin(q*TAU),-29*cos(q*TAU),6,q*TAU,'#91240d')
+ }
+ if(ch==='盾'||ch==='甲'){
+  let r=e.cover>clock||e.plate>clock?36:26;
+  poly(c,[-r,-13,-r*.93,11,0,r+1,r*.93,11,r,-13],col,4);
+  if(e.cover>clock)poly(c,[-r,-20,0,-29,r,-20],gold,5)
+ }else if(ch==='影'){
+  for(let j=0;j<3;j++)brush(c,col,[24+j*4,-21+j*12,1,30+j*4,-17+j*12,6,17+j*4,-7+j*12+wave*4,0])
+ }else if(ch==='雾'){
+  for(let a of [-1,1])for(let j=0;j<3;j++){
+   let x=a*(27+5*cos(j+wave)),y=j*9-11;
+   brush(c,col+'ca',[x-a*7,y,0,x,y-3,5,x+a*16,y,0])
+  }
+ }else if(ch==='岳'){
+  for(let i of [-1,1])poly(c,[i*19,23,i*36,-13-q*16,i*46,17,i*37,11,i*33,20],col);
+  poly(c,[-34,14,-19,26,19,26,34,14],col,4)
+ }else if(ch==='狼'){
+  for(let i of [-1,1]){
+   poly(c,[i*13,-18,i*31,-34,i*26,-7],col);
+   for(let j=0;j<3;j++)brush(c,col,[i*(17+j*5),6,2,i*(22+j*5),14,5,i*(17+j*6),25+wave*3,0])
+  }
+ }else if(ch==='翼'){
+  for(let a of [-1,1])for(let j=0;j<3;j++)
+   brush(c,col,[a*19,j*6-2,2,a*(25+j*3),j*6-5,4,a*(42-j*4),j*9-17+wave*6,0])
+ }else if(ch==='舟'||ch==='潮'){
+  brush(c,col,[-36,8,0,-22,21,6,21,21,6,36,6,0]);
+  for(let j of [-1,1])brush(c,col,[j*28,14,1,j*37,7+wave*5,4,j*29,3,0])
+ }else if(ch==='巢'){
+  for(let a of [-1,1]){
+   oval(c,a*25,7-wave*2,6,9,col);oval(c,a*25,7-wave*2,4,6,ivory);
+   brush(c,col,[-a*38,8,0,-a*26,24,6,a*28,18,1])
+  }
+ }else if(ch==='泉'){
+  for(let i of [-1,1]){
+   arc(c,i*31,-5,8,3.14,TAU,col,3);
+   lozenge(c,i*36,8-wave*6,10,1.57,col)
+  }
+  ring(c,0,3,24,col,.5,5,2.1)
+ }else if(ch==='莲'){
+  for(let j=-3;j<=3;j++){
+   c.save();c.rotate(j*.51);
+   const r=27+q*6+wave*2;
+   poly(c,[-7,r,0,r+14,7,r,0,r-5],col);lozenge(c,0,r+4,7,1.57,'#f7ad8e');c.restore()
+  }
+ }else if(ch==='令'){
+  poly(c,[16,-20,16,-43,42,-38,16,-28],col);poly(c,[15,-14,15,-44],face,3)
+ }else if(ch==='医'){
+  for(let i of [-1,1]){poly(c,[i*25,0,i*37,0],col,4);poly(c,[i*31,-6,i*31,6],col,4)}
+ }else if('缚索咒'.includes(ch)){
+  for(let i of [-1,1]){ring(c,i*27,0,8,col,wave*2*i,3,5.2);poly(c,[i*34,0,i*41,8*wave],col,2)}
+ }
+ movingInk(c,ch,42,motion,face,col);
+ if(flare>0)ring(c,0,0,30+(1-flare)*24,col+'88',flare*5,flare*6);
+ c.restore()
+}
+function enemyCords(c){
+ for(let e of enemies){
+  let f=ward(e)===.6?e.guard:flowering(e)?e.bond:riding(e)?e.boat:e.pull>clock&&guardUp(e.rope)?e.rope:null;
+  if(f){
+   const col=f===e.guard?'#ab650c':f===e.boat?'#14758b':'#92346b';
+   poly(c,[e.x,e.y,f.x,f.y],'#fff4db99',8);poly(c,[e.x,e.y,f.x,f.y],col,3);
+   if(f===e.bond||f===e.rope)lozenge(c,lerp(e.x,f.x,.5),lerp(e.y,f.y,.5),12,bearing(e,f),col);
+   ring(c,e.x,e.y,24,col,clock,3,4.5)
+  }
+  if(e.mist>clock&&guardUp(e)){
+   for(let j=0;j<5;j++){
+    let p=at(e.d+54*(j-2));oval(c,p.x,p.y,57,34,'#4f477f1c')
+   }
+  }
+  if(e.hex>clock||e.march>clock||e.pure>clock||e.hunt>clock){
+   let col=e.hex>clock?'#703583':e.pure>clock?'#207d95':'#c44d18';
+   ring(c,e.x,e.y,29,col,clock*4,3,2.6);ring(c,e.x,e.y,29,col,clock*4+3.14,3,2.6)
+  }
+ }
+ for(let v of spots)if(v.type!=null&&(v.tied>clock||v.rock>clock)){
+  place(c,v.x,v.y);
+  for(let j=0;j<3;j++)ring(c,0,-3+j*4,41,j?'#79234d':ivory,clock+j,4,5.1);
+  label(c,v.rock>clock?'山':'纟',32,-26,25,'#8f2441');c.restore()
+ }
+}
+function cordArt(c,p,q){
+ const t=p.to,k=phase(q,0,.62),x=lerp(p.x,t.x,k),y=lerp(p.y,t.y,k);
+ c.beginPath();c.moveTo(p.x,p.y);c.quadraticCurveTo((p.x+x)/2,(p.y+y)/2-26,x,y);
+ c.lineWidth=6;c.strokeStyle='#fff4cd';c.stroke();c.lineWidth=3;c.strokeStyle=p.col;c.stroke();
+ place(c,x,y);movingInk(c,p.cord,34,0,ink,p.col,true);c.restore()
+}
+
 function foe(c,e){
  place(c,e.x,e.y);
  conditions(c,e);
@@ -2809,7 +3241,7 @@ function foe(c,e){
   oval(c,0,0,sz*.69,sz*.69,'#fff2d9e8');
   ring(c,0,0,sz*.66,red,clock*2,5);ring(c,0,0,sz*.71,gold,-clock*1.75,4);
   if(!casting||e.form!==0&&!gift(6)){
-   brush(c,red,[-37,-sz*.98,0,-23,-sz*.98,21,23,-sz*.98,21,37,-sz*.98,0]);label(c,'首领',0,-sz*.98,17,ivory)
+   brush(c,red,[-37,-sz*.98,0,-23,-sz*.98,21,23,-sz*.98,21,37,-sz*.98,0]);label(c,e.skill?e.skill+'王':'首领',0,-sz*.98,17,ivory)
   }
  }
  if(!reduced.matches){
@@ -2825,7 +3257,10 @@ function foe(c,e){
   oval(c,0,0,sz*.57,sz*.56,'#fff6d9ce');
   ring(c,0,0,sz*(.8-e.flash*2),gold,e.dir+turn,3.5,5.4)
  }
- if(e.form&&(e.kind==='从'||e.kind==='伞'||e.kind==='火'||e.kind==='众'||e.kind==='天'&&e.form===2))variant(c,e,sz);
+ if(rankUp(e))enemyArt(c,e,(large?53:48)*(mobile?1.25:1));
+ else if(e.minion&&e.form)label(c,e.kind,0,0,sz,e.fade?'#74367d':'#983416');
+ else if(e.skill==='甲'&&!e.boss&&!boxed)label(c,'田',0,0,sz,'#b34726');
+ else if(e.form&&(e.kind==='从'||e.kind==='伞'||e.kind==='火'||e.kind==='众'||e.kind==='天'&&e.form===2))variant(c,e,sz);
  else enemyGlyph(c,e.form,sz,e.flash>.08?'#fb6626':e.form===2?'#792516':'#ad321f',boxed);
  if(boxed)arc(c,0,0,sz*.9,-1.57,-1.57+TAU*e.cage/bindTime(),red,3);
  c.restore()
@@ -3038,7 +3473,9 @@ function effects(c){
  for(let p of fx){
   let q=p.age/p.life,t=p.age;
   c.save();c.globalAlpha=1-q*q;
-  if(p.trace!=null)traceArt(c,p,q);
+  if(p.cord)cordArt(c,p,q);
+  else if(p.shed){place(c,p.x+q*36,p.y-94*q+69*q*q);c.rotate(2*q);movingInk(c,p.shed,48,q,ink,red,true);c.restore()}
+  else if(p.trace!=null)traceArt(c,p,q);
   else if(p.pair!=null||p.frost||p.blast)artEffect(c,p,q);
   else if(p.range)aura(c,p,p.range,jade);
   else if(p.text){place(c,p.x,p.y);label(c,p.text,0,-38-q*41,23,p.col);c.restore()}
@@ -3052,7 +3489,7 @@ function effects(c){
 function health(c,e){
  if(e.hp===e.maxHp&&!e.boss)return;
  place(c,e.x,e.y);
- let w=e.boss?62:33,y=-(e.boss?39:32)*(mobile?1.14:1);
+ let w=e.boss?62:33,y=-(e.boss?39:rankUp(e)?38:32)*(mobile?1.14:1);
  poly(c,[-w/2,y,w/2,y],'#66342888',4);poly(c,[-w/2,y,w*(e.hp/e.maxHp-.5),y],red,4);
  c.restore()
 }
@@ -3135,7 +3572,9 @@ function render(){
  for(let v of spots)under(c,v);
  for(let v of trees)drawTree(c,v);
  for(let v of spots)if(v.type!=null&&!v.act)unit(c,v);
- for(let e of enemies)if(!e.boss)foe(c,e);
+ enemyCords(c);
+ for(let e of enemies)if(!e.boss&&!rankUp(e))foe(c,e);
+ for(let e of enemies)if(!e.boss&&rankUp(e))foe(c,e);
  for(let e of enemies)if(e.boss)foe(c,e);
  for(let v of spots)if(v.act)unit(c,v);
  for(let b of shots)showShot(c,b);
@@ -3152,6 +3591,7 @@ const triCount=p=>members.filter((a,i)=>a.length===3&&p.known[i]).length;
 function learnPair(key){
  historyOfHits.push(key);
  if(coach>=0){sync();return}
+ if(run?.watch)return;
  if(profile.known[key])return;
  profile.known[key]=1;discoveries.push(key);save()
 }
@@ -3191,19 +3631,21 @@ function squadRow(t){
 }
 function lineup(i){
  setup(stage,hard);opening=i;
- if(!i)return;
+ if(i)deployTeam(i);
+ sync()
+}
+function deployTeam(i){
  // 等值调换开阵三兵，差额退补。优先在同段路相邻阵位合招。
  const budget=money+sum(spots.map(v=>v.paid)),team=presets[i][0];
  for(let v of spots){v.type=undefined;v.paid=0}
  money=budget;group=floor(team[0]/6);
- const taught=[null,[3,4,1],[3,4,1],[1,4,6],[0,4,6],[3,1,4],[0,4,2],[4,0,1],[4,2,1]];
+ const taught=[[0,1,2],[3,4,1],[3,4,1],[1,4,6],[0,4,6],[3,1,4],[0,4,2],[4,0,1],[4,2,1]];
  const hub=route.filter((p,j)=>j%5===0&&p.d>240&&p.d<total*.62).sort((a,b)=>score(b)-score(a))[0];
  function score(p){return sum(spots.map(v=>max(0,231-dist(v,p))))-p.d*.12}
  const sites=[...spots].sort((a,b)=>dist(a,hub)-dist(b,hub));
  team.map((type,j)=>[type,j]).sort(([a],[b])=>stats[a].range-stats[b].range).forEach(([type,j])=>{
   let v=stage===0?spots[taught[i][j]]:sites.shift();v.type=type;v.paid=stats[type].cost;money-=v.paid
  });
- sync()
 }
 function roster(kind){
  if(kind==='presets'){
@@ -3227,7 +3669,7 @@ function roster(kind){
 function sync(){
  $('#ink').textContent=money;$('#life').textContent=life;$('#wave').textContent=wave+1;
  $('footer').hidden=mode==='win';if(mode==='win')return;
- $('#mapName').textContent=run?(run.puzzle?'试炼 '+(run.id+1):'奇签 '+run.cards.size)+' · '+layout.name:(stage+1)+' · '+layout.name+(hard?'〔险〕':'');
+ $('#mapName').textContent=run?.watch?'观敌 · '+run.watch:run?(run.puzzle?'试炼 '+(run.id+1):'奇签 '+run.cards.size)+' · '+layout.name:(stage+1)+' · '+layout.name+(hard?'〔险〕':'');
  let edit=focus?.type!=null&&!casting,rest=mode==='rest',playing=mode==='fight';
  $('.info').hidden=!edit;$('.choices').hidden=!!edit||casting;
  $('#spell').hidden=casting;$('#spellInfo').hidden=!casting;$('#cancel').hidden=!casting&&!edit&&choice===-1&&!focus;
@@ -3255,7 +3697,7 @@ function sync(){
  rest?'墨 +'+income()+' · 下波「'+waves[wave+1][0]+'」　兵谱可查敌情':
  '第'+(wave+1)+'波 · '+waves[wave][0]+(wave===waves.length-1?(hard?'　漏敌即败':life<=4?'　漏王即败':'　每王扣 4 关防'):spent?'　点守字升级或撤回':'　封字可困群敌或囚一人');
  $('#practice').hidden=edit||casting||!!focus||!!st||mode!=='prep';
- $('#intel').hidden=!layout.land||playing||edit||casting||!!focus||!!st;
+ $('#intel').hidden=playing||edit||casting||!!focus||!!st;
  if(rest&&layout.land)message='墨 +'+income()+' · 下波 '+waves[wave+1][0];
  if(edit)message=focus.lvl===2?attackNote(focus.type,focus.alt):focus.lvl===1?'满阶二选一 · '+arts[focus.type][0]+' 或 '+arts[focus.type][1]:'升级后　威力 '+damage({...focus,lvl:focus.lvl+1})+'　射程 '+(radius(focus)+17);
  else if(focus)message=focus.sigil?('「'+focus.sigil+'」'+(inscription[focus.sigil]||(focus.sigil!==tide?'此波未亮':tide==='潮'?'射程 +100':'出招间隔 −25%'))+'　点兵字落笔'):'已选阵位　·　点下方兵字落笔';
@@ -3266,11 +3708,19 @@ function sync(){
  if(casting)message='困半径 '+zone()+' · '+(gift(5)?4.5:3)+' 秒　或囚 '+bindTime()+' 秒';
  if(!run&&mode==='prep'&&!opening&&!edit&&!focus&&!st&&!stamps[stage]){
   if(stage===0&&spots[4].type==null&&money>=45)message='选刀放在枪旁，再开阵';
-  if(stage===1&&money===95)message='试试换阵 · 冰缓行，棍扫碎冰'
+  if(stage>1&&stage<12&&stage!==6&&money===95)message=stats.filter((s,t)=>joinsAt[t]===stage).map(s=>s.name).join('')+' · '+pairing[stage];
+  if(stage===1&&money===95)message='换阵试冰＋棍，先拦医兵'
  }
  if(opening&&mode==='prep'&&!edit&&!st&&!casting&&!focus)message=presets[opening][1];
- if(run?.puzzle&&!st&&!edit&&!casting&&!focus)message=goal()+(fullLine()?' · 已满，撤换或升级':mode==='prep'?' · '+(run.id===11?'先合两字':pairs[run.puzzle[3]][0]):' · '+waves[wave+Number(rest)][0]);
- else if(run&&mode==='prep'&&!st&&!edit&&!casting&&!focus)message='万象 '+run.code+' · '+relics[[...run.cards][0]??run.deck[0]][0];
+ if(run?.puzzle&&!st&&!edit&&!casting&&!focus)message=goal()+(fullLine()?' · 已满，撤换或升级':mode==='prep'?' · '+(run.id===11?'先合两字':pairs[run.puzzle[3]][0]):' · '+waves[wave+Number(rest)][0]+' '+waves[wave+Number(rest)][6]);
+ else if(run&&!run.watch&&mode==='prep'&&!st&&!edit&&!casting&&!focus)message='万象 '+run.code+' · '+relics[[...run.cards][0]??run.deck[0]][0];
+ if(!edit&&!st&&!focus&&!casting&&coach<0&&!run?.puzzle){
+  let j=wave+Number(rest),ch=waves[j][6],way=waves[j][0].split('·');
+  if(rest||playing&&!spent){
+   message=(rest?'下波 ':playing?'第'+(wave+1)+'波 ':'')+(way.length>1?way[0]+' ':'')+warning(ch)
+  }
+  if(run?.watch)message=playing?scoreLine()+' · '+raiders[ch][2]:warning(ch)
+ }
  $('#status').textContent=message;
  if(coach>=0)coachUI()
 }
@@ -3351,7 +3801,12 @@ function panel(kind,entry){
   $('#end p').innerHTML='<span>'+layout.name+(hard?' · 险守':'')+'　·　'+(wave+1)+' / '+waves.length+' 波</span>　<span>歼敌 '+kills+'　·　余关 '+life+'</span>'+(escapedKings?'　<span>漏王 '+escapedKings+'</span>':'')+
    (done?'<br>'+(won?(life===8||hard?'全程未失一关。':'守住了，试试全程无损。')+seals(stamps[stage]):(escapedKings?'王卸甲后，封「人」成囚，给弓多争几秒。':'在弯道补刀与枪，点封字困住密队。')):'');
   $('#end p').innerHTML+='<br>'+(done?prize:badge(loadout))+sealReport();
-  $('#change').textContent=run?(run.puzzle?'换题':'换局'):'换阵地';
+  $('#change').textContent=run?.watch?'换敌':run?(run.puzzle?'换题':'换局'):'换阵地';
+  if(run?.watch){
+   $('h2').textContent=done?(won?'演练 · 守住了':'演练 · 城关失守'):'观敌 · 暂歇';
+   $('#end p').innerHTML=raidBrief();
+   $('#next').hidden=true;$('#restart').hidden=done;$('#resume span').textContent=done?'再试一次':'继续';return
+  }
   if(run){
    let failed=run.puzzle&&missed();
    $('h2').textContent=!done?'暂歇':!won?'关城失守':failed?'未能破题':run.puzzle?'破题 · '+run.puzzle[0]:'万象 · 十二波尽守';
@@ -3436,18 +3891,20 @@ function selectTab(i){
  $('#moves').hidden=i>18;$('#rules').hidden=i!==19;$('#foes').hidden=i!==20;
  $('#guide').hidden=i<=18;
  if(i===19){
-  $('#rules em').textContent=run?.id===9?'本题禁封':gift(4)?'每波两枚「囗」':'每波一枚「囗」';
+  $('#sealRules').hidden=run?.id===9;$('#noSeal').hidden=!$('#sealRules').hidden;
+  $('#rules em').textContent=gift(4)?'每波两枚「囗」':'每波一枚「囗」';
   $('#bindLabel').textContent=(gift(6)?'可囚带甲首领 ':'钉住一个快敌 ')+bindTime()+' 秒，';
   $('#treeTime').textContent=gift(5)?4.5:3
  }
  if(i===20){
   let j=wave+Number(mode==='rest'),[name,row]=waves[j];
   const army=j===0?layout.lead+row:row;
-  const groups=[...new Set(army)].map(ch=>'<span>'+ch+' × '+(army.split(ch).length-1)+'</span>');
+  const groups=[...new Set(army)].map(ch=>'<span>'+(ch==='王'?waves[j][6]+'王':ch)+' × '+(army.split(ch).length-1)+'</span>');
   $('#scout').innerHTML='<strong>第 '+(j+1)+' 波 · '+name+'　来敌</strong><div>'+groups.join('　')+'</div><small>'+(hard?'险守 · 漏敌即败':'常守 · 小兵扣 1，首领扣 4')+'</small>'+
-   (layout.paths?.[1]?'<br><small>实线来敌，虚线备用 · 困木随路换位</small>':'')+
+   (layout.paths?.[1]?'<br><small>实线来敌，虚线备用'+(run?.id===9?'':' · 困木随路换位')+'</small>':'')+
    (waves[j][5]?'<br><small>本波亮'+waves[j][5]+' · '+(waves[j][5]==='潮'?'射程 +100':'出招间隔 −25%')+'</small>':'')+
-   '<details><summary>查看全关路线与来敌</summary>'+waves.map(([name,row],k)=>'<div><b>'+(k+1)+' · '+name+'</b><span>'+(!k?layout.lead:'')+row+'</span></div>').join('')+'</details>'
+   intelligence(army,j)+
+   '<small>金圈蓄势时，'+(run?.id===9?'用木缚住或':'用困或')+'击落部件打断。</small><details><summary>查看全关路线与来敌</summary>'+waves.map(([name,row],k)=>'<div><b>'+(k+1)+' · '+name+'</b><span>'+(!k?layout.lead:'')+row.replaceAll('王',waves[k][6]+'王')+'</span></div>').join('')+'</details>'+(run?.puzzle?'<hr><small>通用敌情 · 各题借兵及封字规则以题面为准</small>':'')
  }
  if(i>18){hush();return}
  if(i===18)$('#moveList').innerHTML=pairs.map(([a,b],k)=>'<option value="'+k+'">'+(profile.known[k]?'◆ ':'◇ ')+a+' · '+b+'</option>').join('');
@@ -3548,6 +4005,7 @@ function bind(){
  $('#change').onclick=()=>{
   if(coach>=0){enterMap(journey());return}
   if(!run){panel('levels');return}
+  if(run.watch){let ch=run.watch;home();gallery(ch);return}
   let op=run.puzzle?'tests':'endless';home();newPaths(op)
  };
  $('#backHall').onclick=home;$('#pause').onclick=toggle;$('#close').onclick=dismiss;
@@ -3727,13 +4185,48 @@ function screen(title,body){
  hall.innerHTML='<div class="leaf"><div class="row spread top">'+btn('home',0,'‹ 兵阁')+'<b>'+title+'</b>'+btn('mute',0,sound?'声开':'声关')+'</div><div class="folio">'+body+'</div></div>';
  hall.scrollTop=0
 }
+const drillTeam=ch=>({泉:7,咒:1,舟:8,巢:8})[ch]||0;
+const measure={盾:'护击',医:'回生',令:'催行',影:'诱影',缚:'缠塔',翼:'振翅',泉:'净化',舟:'载兵',巢:'孵子',甲:'挡击',雾:'遮隐',咒:'散印',岳:'压阵',索:'牵兵',潮:'分流',狼:'扑进',莲:'护击'};
+function scoreLine(){
+ const {watch:ch}=run;
+ return measure[ch]+' '+Math.round(foeLog.score)+' · 打断 '+foeLog.broken
+}
+function gallery(ch='盾'){
+ const [art,ability,tip]=raiders[ch],boss=banners.includes(ch);
+ screen('观敌 · 拆招','<div id="raids"><div class="codraw"><canvas width="260" height="260"></canvas><div><em>'+(boss?'章王 · ':'')+ch+' · '+art+'</em><p>'+ability+'<br>破招　'+tip+'</p></div></div>'+
+  btn('drill',keys.indexOf(ch),'试战 · '+raiders[ch][5]+'　→','solid')+
+  '<small>我阵 '+presets[drillTeam(ch)][0].map(t=>stats[t].name).join('')+' · 一波演练 · 不记战绩<br>金圈将满时，封木困住施术者可打断</small>'+
+  [0,12].map((k,j)=>'<div class="raiders '+(j?'kings':'')+'">'+keys.slice(k,j?17:12).map((v,i)=>btn('look',k+i,v+'<small>'+raiders[v][0]+'</small>',v===ch?'on':'border')).join('')+'</div>').join('')+'</div>');
+ $('#raids canvas').dataset.enemy=ch
+}
+function portrait(){
+ let el=$('#raids canvas'),ch=el.dataset.enemy,c=el.getContext('2d'),t=ambient%3.4;
+ c.clearRect(0,0,260,260);c.save();c.translate(130,140);
+ enemyArt(c,{skill:ch,wind:max(0,1.7-t),full:1.7,boss:banners.includes(ch),pace:t*5,flourish:clock+2.3-t,cover:ch==='盾'?clock+2.9-t:0},139);
+ c.restore()
+}
+function spar(ch){
+ leaveHall();
+ const lead=raiders[ch][5];
+ setup(0,false,{watch:ch,squad:drillTeam(ch),map:0,cards:new Set(),lead,waves:[['试战','大太人火大',.82,1.38,0,null,ch]],links:0,triples:0});
+}
+function raidBrief(){
+ const ch=run.watch;
+ return '<em>'+ch+' · '+raiders[ch][0]+'</em>　'+raiders[ch][1]+'<p>破招　'+raiders[ch][2]+'</p><p>出招 '+foeLog.done+' · '+scoreLine()+'</p><p>余关 '+life+'/8　歼敌 '+kills+'</p><small>演练不记战绩、印记或熟练</small>'
+}
+function intelligence(row,j){
+ let team=[...new Set([...row].map(ch=>ch==='王'?waves[j][6]:ch).filter(ch=>raiders[ch]))];
+ return team.map(ch=>'<p><em>'+ch+'</em><span>'+raiders[ch][0]+' · '+raiders[ch][1]+'。'+advice(ch)+'。</span></p>').join('')
+}
+
+
 function home(){
- if(coach>=0)setup(0);
+ if(coach>=0||run?.watch)setup(0);
  duel=null;
  screen('','');hall.innerHTML='<div id="home"><canvas width="910" height="214"></canvas><div id="epigraph">十八字塔　·　三十八合招</div><div id="journey">'+nextButton()+'<small>'+goalLine()+'</small></div><div class="paths">'+
  [[!run&&(mode==='fight'||mode==='rest')?'续守战役':'三十关','山河 '+sum(stamps)+'/90 印','campaign'],['万象闯阵',frontier()<4?'过第 4 关开放':'局局择签 · '+profile.high[0]+' 波','endless'],['十二试炼',frontier()<2?'过第 2 关开放':'限兵破题 · '+earned()+'/12','tests'],['沙盒对战','实时 · 人机 · 双人','lobby'],['修行','十八兵专精 · 阵法','study'],['装扮','旗 · 阵 · 锋','robe']
 ].map(([name,desc,op],i)=>btn(op,0,'<canvas width="166" height="166"></canvas><span>'+name+'<small>'+desc+'</small></span>','',i===1&&frontier()<4||i===2&&frontier()<2)).join('')+
- '</div><div class="row">'+(inPlay()?'':btn(profile.path?'tutor':'march',0,profile.path?'重学':'跳过教学','border'))+btn('archive',0,'存档 · '+storageNote(),'border')+btn('mute',0,sound?'声开':'声关','border')+'</div></div>';
+ '</div><div class="row">'+(inPlay()?'':'<button id="scoutEntry" data-op="raids" class="border">观敌</button>'+btn(profile.path?'tutor':'march',0,profile.path?'重学':'跳过教学','border'))+btn('archive',0,'存档 · '+storageNote(),'border')+btn('mute',0,sound?'声开':'声关','border')+'</div></div>';
  $('#home canvas').getContext('2d').drawImage($('#logo'),0,0);
  all('.paths canvas').forEach((a,i)=>{
   let c=a.getContext('2d');c.translate(83,83);ring(c,0,0,69,i%2?red:jade,i*1.9,6,5.8);
@@ -3747,6 +4240,7 @@ function campaign(){
 }
 function hallFrame(dt){
  if(duel){advance(dt);return}
+ if($('#raids'))portrait();
  if($('#fitting'))runFitting()
 }
 hall.onclick=ev=>{
@@ -3756,6 +4250,9 @@ hall.onclick=ev=>{
  if(duel){warAction(op,k);return}
  switch(op){
  case 'home':home();break;
+ case 'raids':gallery();break;
+ case 'look':gallery(keys[k]);break;
+ case 'drill':spar(keys[k]);break;
  case 'tutor':beginLesson();break;
  case 'march':
   if(inPlay())resumeField();
